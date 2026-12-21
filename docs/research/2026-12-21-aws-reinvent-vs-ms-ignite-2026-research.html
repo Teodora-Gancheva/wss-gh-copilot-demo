@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="A concise comparison of AWS re:Invent 2026 and Microsoft Ignite 2026 announcements, priorities, and strategic differences.">
+  <title>AWS re:Invent 2026 × Microsoft Ignite 2026</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f3f5f2;
+      --muted: #a7b3bd;
+      --dim: #74838e;
+      --canvas: #101923;
+      --panel: #182530;
+      --panel-raised: #202f3b;
+      --line: #33434e;
+      --aws: #ffb454;
+      --ms: #68d5d0;
+      --lime: #d3ef8b;
+      --blue: #a4c4ff;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 2%, rgb(104 213 208 / 9%), transparent 34rem),
+        radial-gradient(ellipse at 88% 18%, rgb(255 180 84 / 8%), transparent 32rem),
+        var(--canvas);
+      color: var(--ink);
+      font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--ms); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--ink); }
+    button { font: inherit; }
+
+    .skip-link {
+      position: fixed;
+      z-index: 20;
+      top: 0.75rem;
+      left: 0.75rem;
+      transform: translateY(-180%);
+      border-radius: 0.5rem;
+      padding: 0.7rem 1rem;
+      background: var(--ink);
+      color: var(--canvas);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    .deck-shell { min-height: 100svh; display: flex; flex-direction: column; }
+
+    .topbar {
+      width: min(var(--max), 100%);
+      margin: 0 auto;
+      padding: 1.15rem clamp(1.1rem, 4vw, 2.5rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.76rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .wordmark { display: flex; align-items: center; gap: 0.65rem; }
+    .wordmark-mark {
+      width: 1.55rem;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--lime);
+      font-size: 0.9rem;
+    }
+    .topbar-note { text-align: right; letter-spacing: 0.04em; text-transform: none; }
+
+    main { flex: 1; display: grid; align-items: center; }
+
+    .slide {
+      width: min(var(--max), 100%);
+      min-height: min(760px, calc(100svh - 150px));
+      margin: 0 auto;
+      padding: clamp(2.4rem, 6vw, 5rem) clamp(1.1rem, 4vw, 2.5rem);
+      animation: enter 400ms ease both;
+    }
+    .js .slide:not(.is-active) { display: none; }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin: 0 0 1.1rem;
+      color: var(--lime);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 1.8rem; height: 1px; background: currentColor; }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { line-height: 1.08; letter-spacing: -0.035em; }
+    h1 { max-width: 900px; margin-bottom: 1.5rem; font-size: clamp(3rem, 8.5vw, 7rem); }
+    h2 { max-width: 900px; margin-bottom: 1.1rem; font-size: clamp(2.25rem, 5vw, 4.1rem); }
+    h3 { margin-bottom: 0.65rem; font-size: clamp(1.1rem, 2vw, 1.45rem); }
+    .lede { max-width: 740px; color: var(--muted); font-size: clamp(1.1rem, 2.2vw, 1.42rem); }
+    .sublede { color: var(--muted); }
+    .source-line { margin-top: 1.3rem; color: var(--dim); font-size: 0.82rem; }
+    .source-line a { color: var(--muted); }
+
+    .title-slide { display: flex; flex-direction: column; justify-content: center; }
+    .title-slide .lede { max-width: 680px; }
+    .event-pills { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.6rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgb(24 37 48 / 75%);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .dot { width: 0.52rem; aspect-ratio: 1; border-radius: 50%; background: currentColor; }
+    .aws-text { color: var(--aws); }
+    .ms-text { color: var(--ms); }
+
+    .summary-grid, .priority-grid, .provider-grid, .trend-grid, .new-grid {
+      display: grid;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .summary-grid { grid-template-columns: repeat(3, 1fr); }
+    .priority-grid { grid-template-columns: repeat(3, 1fr); }
+    .provider-grid { grid-template-columns: 1fr 1fr; }
+    .trend-grid { grid-template-columns: repeat(2, 1fr); }
+    .new-grid { grid-template-columns: 1fr 1fr; }
+
+    .card {
+      min-width: 0;
+      padding: clamp(1.05rem, 2vw, 1.5rem);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: linear-gradient(145deg, rgb(32 47 59 / 92%), rgb(24 37 48 / 92%));
+    }
+    .card p:last-child, .card ul:last-child { margin-bottom: 0; }
+    .card p, .card li { color: var(--muted); }
+    .card strong { color: var(--ink); }
+    .card-number {
+      display: inline-grid;
+      width: 2rem;
+      aspect-ratio: 1;
+      margin-bottom: 0.9rem;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--lime);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .card ul { margin: 0; padding-left: 1.1rem; }
+    .card li + li { margin-top: 0.45rem; }
+
+    .provider-card { overflow: hidden; position: relative; }
+    .provider-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--provider); }
+    .provider-card.aws { --provider: var(--aws); }
+    .provider-card.ms { --provider: var(--ms); }
+    .provider-label {
+      margin-bottom: 0.75rem;
+      color: var(--provider);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .signal {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: start;
+      gap: 1rem;
+      padding: 0.8rem 0;
+      border-top: 1px solid var(--line);
+    }
+    .signal:first-of-type { border-top: 0; }
+    .signal p { margin: 0.2rem 0 0; font-size: 0.91rem; }
+    .status {
+      white-space: nowrap;
+      padding: 0.25rem 0.48rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--lime);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .status.preview { color: var(--blue); }
+    .status.mixed { color: var(--aws); }
+
+    .priority-card { display: flex; gap: 0.9rem; }
+    .priority-card .card-number { flex: 0 0 auto; margin: 0; }
+    .priority-card p { margin-bottom: 0; font-size: 0.91rem; }
+    .priority-card h3 { font-size: 1.04rem; }
+    .mcp-note, .caveat {
+      margin-top: 1.2rem;
+      padding: 1rem 1.2rem;
+      border-left: 2px solid var(--lime);
+      background: rgb(211 239 139 / 6%);
+      color: var(--muted);
+    }
+    .mcp-note strong, .caveat strong { color: var(--ink); }
+
+    .trend-row {
+      display: grid;
+      grid-template-columns: minmax(112px, 0.7fr) 1fr 1fr;
+      gap: 0.8rem;
+      align-items: start;
+      padding: 0.85rem 0;
+      border-top: 1px solid var(--line);
+      font-size: 0.87rem;
+    }
+    .trend-row:first-child { border-top: 0; }
+    .trend-label { color: var(--ink); font-weight: 700; }
+    .trend-before, .trend-after { color: var(--muted); }
+    .trend-before::before, .trend-after::before {
+      display: block;
+      margin-bottom: 0.25rem;
+      color: var(--dim);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .trend-before::before { content: "2025"; }
+    .trend-after::before { content: "2026"; color: var(--lime); }
+
+    .tag-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .tag {
+      padding: 0.38rem 0.58rem;
+      border: 1px solid var(--line);
+      border-radius: 0.5rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .tag.aws { border-color: rgb(255 180 84 / 40%); color: var(--aws); }
+    .tag.ms { border-color: rgb(104 213 208 / 40%); color: var(--ms); }
+
+    .takeaway {
+      position: relative;
+      margin-top: 2rem;
+      padding: clamp(1.3rem, 3vw, 2.2rem);
+      border: 1px solid var(--line);
+      border-radius: 1.2rem;
+      background: linear-gradient(120deg, rgb(104 213 208 / 10%), rgb(255 180 84 / 8%));
+    }
+    .takeaway p { margin: 0; font-size: clamp(1.25rem, 2.7vw, 1.85rem); line-height: 1.4; }
+    .takeaway em { color: var(--lime); font-style: normal; }
+    .closing-points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-top: 1rem; }
+    .closing-points div { padding: 0.9rem; border-top: 1px solid var(--line); color: var(--muted); }
+    .closing-points strong { display: block; margin-bottom: 0.3rem; color: var(--ink); }
+
+    .controls {
+      position: sticky;
+      z-index: 5;
+      bottom: 0;
+      display: flex;
+      justify-content: center;
+      padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
+      background: linear-gradient(0deg, var(--canvas) 68%, transparent);
+    }
+    .control-inner {
+      width: min(var(--max), 100%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgb(16 25 35 / 94%);
+      box-shadow: 0 12px 40px rgb(0 0 0 / 22%);
+    }
+    .control-group { display: flex; align-items: center; gap: 0.45rem; }
+    .nav-button {
+      width: 2.5rem;
+      height: 2.5rem;
+      display: grid;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .nav-button:hover:not(:disabled), .nav-button:focus-visible { border-color: var(--line); background: var(--panel); }
+    .nav-button:disabled { color: var(--dim); cursor: not-allowed; }
+    .counter { min-width: 4.6rem; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; font-size: 0.84rem; }
+    .dots { display: flex; align-items: center; gap: 0.3rem; }
+    .dot-button {
+      width: 0.52rem;
+      height: 0.52rem;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--dim);
+      cursor: pointer;
+      transition: width 180ms ease, background 180ms ease;
+    }
+    .dot-button[aria-current="true"] { width: 1.35rem; background: var(--lime); }
+    .keyhint { padding-right: 0.5rem; color: var(--dim); font-size: 0.72rem; }
+
+    .progress-track { position: fixed; z-index: 10; inset: 0 0 auto; height: 3px; background: rgb(255 255 255 / 5%); }
+    .progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--ms), var(--lime), var(--aws)); transition: width 250ms ease; }
+    .noscript { width: min(var(--max), 100%); margin: 1rem auto; padding: 0 1.5rem; color: var(--muted); }
+
+    @media (max-width: 760px) {
+      .summary-grid, .priority-grid { grid-template-columns: repeat(2, 1fr); }
+      .trend-grid { grid-template-columns: 1fr; }
+      .trend-row { grid-template-columns: 0.7fr 1fr 1fr; }
+      .closing-points { grid-template-columns: 1fr; }
+      .slide { min-height: auto; padding-top: 2.4rem; padding-bottom: 2.3rem; }
+      .keyhint { display: none; }
+    }
+    @media (max-width: 540px) {
+      .topbar { font-size: 0.64rem; }
+      .topbar-note { max-width: 48%; }
+      .provider-grid, .new-grid, .summary-grid, .priority-grid { grid-template-columns: 1fr; }
+      .trend-row { grid-template-columns: 1fr 1fr; }
+      .trend-label { grid-column: 1 / -1; }
+      .signal { grid-template-columns: 1fr; gap: 0.45rem; }
+      .status { justify-self: start; }
+      .dots { gap: 0.22rem; }
+      .dot-button { width: 0.4rem; height: 0.4rem; }
+      .dot-button[aria-current="true"] { width: 0.95rem; }
+      .counter { min-width: 3.8rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    @media print {
+      :root { color-scheme: light; --ink: #15212b; --muted: #354754; --dim: #53636e; --canvas: #fff; --panel: #f4f6f7; --panel-raised: #eef2f3; --line: #ccd4d8; --aws: #a75000; --ms: #006c69; --lime: #4a6500; --blue: #2857a4; }
+      body { background: white; color: var(--ink); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .topbar, .controls, .progress-track, .skip-link, .noscript { display: none !important; }
+      main { display: block; }
+      .slide, .js .slide:not(.is-active) {
+        display: flex !important;
+        flex-direction: column;
+        justify-content: center;
+        width: 100%;
+        min-height: 0;
+        height: 100vh;
+        padding: 1.2cm;
+        page-break-after: always;
+        break-after: page;
+        animation: none;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .card { background: #f5f7f7; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#presentation">Skip to presentation</a>
+  <div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progress"></div></div>
+  <div class="deck-shell">
+    <header class="topbar">
+      <div class="wordmark"><span class="wordmark-mark" aria-hidden="true">↗</span><span>Signals for 2027</span></div>
+      <div class="topbar-note">AWS re:Invent × Microsoft Ignite · 2026</div>
+    </header>
+
+    <main id="presentation" aria-label="Presentation">
+      <section class="slide title-slide is-active" aria-labelledby="slide-title">
+        <p class="eyebrow">The enterprise AI platform race</p>
+        <h1 id="slide-title">Two clouds.<br>One agentic era.</h1>
+        <p class="lede">What AWS re:Invent and Microsoft Ignite announced in 2026—and where the competition is heading next.</p>
+        <div class="event-pills" aria-label="Events compared">
+          <span class="pill"><span class="dot aws-text"></span>AWS re:Invent · Nov 30–Dec 4</span>
+          <span class="pill"><span class="dot ms-text"></span>Microsoft Ignite · Nov 17–20</span>
+        </div>
+        <p class="source-line">Based on the <a href="2026-12-21-aws-reinvent-vs-ms-ignite-2026-research.md">2026 research report</a> and its cited first-party sources.</p>
+      </section>
+
+      <section class="slide" aria-labelledby="summary-title">
+        <p class="eyebrow">01 · Executive summary</p>
+        <h2 id="summary-title">Agents moved from promise to production.</h2>
+        <p class="lede">The shared story is no longer simply better models. It is the operating system around agents: identity, policy, spend, context, and security.</p>
+        <div class="summary-grid">
+          <article class="card">
+            <span class="card-number">01</span>
+            <h3>Trust is the headline</h3>
+            <p>Both platforms elevate governed agent identity, risk controls, security operations, and cost oversight.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">02</span>
+            <h3>Context is the moat</h3>
+            <p>AWS Context and Microsoft IQ connect enterprise data to agents as models become more interchangeable.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">03</span>
+            <h3>They are closing gaps</h3>
+            <p>AWS adds first-party models and work tools; Microsoft expands its model family and customer-controlled hosting.</p>
+          </article>
+        </div>
+        <p class="source-line">Key discovery: both providers now ship models, agent-spend governance, agent identity, and MCP-based integration.</p>
+      </section>
+
+      <section class="slide" aria-labelledby="aws-title">
+        <p class="eyebrow">02 · AWS re:Invent</p>
+        <h2 id="aws-title">AWS: trust, silicon, and open weights.</h2>
+        <p class="lede">An infrastructure-led stack for agents: make them faster, govern what they do, and secure them at runtime.</p>
+        <div class="provider-grid">
+          <article class="card provider-card aws">
+            <div class="provider-label">Models &amp; compute</div>
+            <div class="signal"><div><strong>Amazon Ergo</strong><p>Open-weights frontier reasoning model; 1.1T-parameter MoE. Turbo mode on Trainium3SR in limited preview.</p></div><span class="status mixed">Launched / preview</span></div>
+            <div class="signal"><div><strong>Trainium3SR + Trainium4</strong><p>Disaggregated inference now; next-generation targets raised for 2H 2027.</p></div><span class="status preview">Preview / planned</span></div>
+            <div class="signal"><div><strong>Vera Rubin instances</strong><p>EC2 P7-VeraRubin and P7-Rubin capacity announced as GA.</p></div><span class="status">GA · Capacity Blocks</span></div>
+          </article>
+          <article class="card provider-card aws">
+            <div class="provider-label">Agents &amp; operations</div>
+            <div class="signal"><div><strong>Greenlight</strong><p>Deterministic, automated-reasoning guardrails enforced outside the agent.</p></div><span class="status preview">Preview</span></div>
+            <div class="signal"><div><strong>Bedrock Gateway + AgentCore</strong><p>Per-user spend limits, smart routing, fleet-cost visibility, and agentic payments.</p></div><span class="status mixed">Mixed</span></div>
+            <div class="signal"><div><strong>Continuum + IAM for agents</strong><p>Autonomous security and task-scoped, verifiable identities.</p></div><span class="status mixed">GA + preview</span></div>
+          </article>
+        </div>
+        <p class="source-line">Also notable: AWS Context, Athena powered by DuckDB, Kiro Crew, AWS Ops Agent, Quick, and Amplify. <a href="https://www.aboutamazon.com/news/aws/aws-re-invent-2026-ai-news-updates">AWS announcement briefing</a>.</p>
+      </section>
+
+      <section class="slide" aria-labelledby="ms-title">
+        <p class="eyebrow">03 · Microsoft Ignite</p>
+        <h2 id="ms-title">Microsoft: context, control, and distribution.</h2>
+        <p class="lede">Microsoft’s advantage is an integrated work surface: bring enterprise context into Copilot, then govern agents across the estate.</p>
+        <div class="provider-grid">
+          <article class="card provider-card ms">
+            <div class="provider-label">Context &amp; agent control</div>
+            <div class="signal"><div><strong>Microsoft IQ</strong><p>Work, Fabric, Foundry, and Web IQ unified as an enterprise context layer, with 350+ connectors.</p></div><span class="status">GA</span></div>
+            <div class="signal"><div><strong>Agent 365</strong><p>FinOps, dynamic risk, MCP governance, and controls for local and shadow agents.</p></div><span class="status preview">Mostly preview</span></div>
+            <div class="signal"><div><strong>Copilot Managed Runtime</strong><p>Hosts apps and agents from Copilot Code, Cowork, and Copilot Studio.</p></div><span class="status">GA</span></div>
+          </article>
+          <article class="card provider-card ms">
+            <div class="provider-label">Models &amp; security</div>
+            <div class="signal"><div><strong>MAI model family</strong><p>First-party coding, image, and security models, alongside a routing model for Copilot Auto.</p></div><span class="status mixed">Mixed</span></div>
+            <div class="signal"><div><strong>Microsoft Perception</strong><p>Agentic security operations; its Triage Agent handles about 80% of Defender alerts, per the report.</p></div><span class="status">GA + preview</span></div>
+            <div class="signal"><div><strong>Foundry on your AKS</strong><p>Agent hosting on customer-controlled Kubernetes, plus Agent Grid and Agent Sandbox.</p></div><span class="status preview">Preview</span></div>
+          </article>
+        </div>
+        <p class="source-line">Also notable: Copilot app and Office in Copilot, Cobalt 200, Azure Catalyst, HorizonDB, Copilot SDK 2.0, and Windows 365 for Agents. <a href="https://news.microsoft.com/events/ignite/2026/book-of-news/">Ignite Book of News</a>.</p>
+      </section>
+
+      <section class="slide" aria-labelledby="priorities-title">
+        <p class="eyebrow">04 · Shared priorities</p>
+        <h2 id="priorities-title">Six battlegrounds for 2027.</h2>
+        <p class="sublede">The shared investment map points to where enterprise buyers should expect the fastest iteration.</p>
+        <div class="priority-grid">
+          <article class="card priority-card"><span class="card-number">1</span><div><h3>Agent FinOps</h3><p>Bedrock Gateway &amp; AI Cost Governance ↔ Agent 365 Cost Management.</p></div></article>
+          <article class="card priority-card"><span class="card-number">2</span><div><h3>Agent identity</h3><p>AWS IAM for agents ↔ Microsoft Entra Agent ID.</p></div></article>
+          <article class="card priority-card"><span class="card-number">3</span><div><h3>Autonomous security</h3><p>AWS Continuum &amp; Project C2 ↔ Perception &amp; MDASH.</p></div></article>
+          <article class="card priority-card"><span class="card-number">4</span><div><h3>Enterprise context</h3><p>AWS Context ↔ Microsoft IQ: proprietary context as a differentiator.</p></div></article>
+          <article class="card priority-card"><span class="card-number">5</span><div><h3>First-party models</h3><p>Amazon Ergo for Kiro ↔ MAI-Code-2 for GitHub Copilot.</p></div></article>
+          <article class="card priority-card"><span class="card-number">6</span><div><h3>Operations agents</h3><p>AWS Ops Agent ↔ Azure SRE Agent for incident and cloud operations.</p></div></article>
+        </div>
+        <div class="mcp-note"><strong>MCP is becoming the integration fabric.</strong> Both providers expose services and context through MCP while adding governance around servers and agent connections.</div>
+      </section>
+
+      <section class="slide" aria-labelledby="unique-title">
+        <p class="eyebrow">05 · Where they differ</p>
+        <h2 id="unique-title">Different strengths. Deliberate overlap.</h2>
+        <div class="provider-grid">
+          <article class="card provider-card aws">
+            <div class="provider-label">AWS stands out in</div>
+            <ul>
+              <li><strong>Verifiable guardrails:</strong> Greenlight’s formal automated reasoning.</li>
+              <li><strong>Open model weights:</strong> Amazon Ergo’s open-weights positioning.</li>
+              <li><strong>Inference hardware:</strong> Trainium3SR’s split prefill/decode design.</li>
+              <li><strong>Agent transactions:</strong> AgentCore payments with Stripe, PayPal, and Amazon Pay.</li>
+              <li><strong>Infrastructure breadth:</strong> DuckDB analytics and Claude inference in AI Factories.</li>
+              <li><strong>Audit evidence:</strong> AWS Assurance mapped to 15+ frameworks.</li>
+            </ul>
+          </article>
+          <article class="card provider-card ms">
+            <div class="provider-label">Microsoft stands out in</div>
+            <ul>
+              <li><strong>Workplace distribution:</strong> Copilot across Microsoft 365, Windows, and Dynamics.</li>
+              <li><strong>Endpoint governance:</strong> Intune, Edge for Business, and Windows 365 for Agents.</li>
+              <li><strong>Local-agent protection:</strong> Defender coverage for third-party coding agents.</li>
+              <li><strong>SaaS data estate:</strong> Fabric, HorizonDB, Rayfin, and Database Hub.</li>
+              <li><strong>Confidential compute:</strong> VR72 multi-GPU and Confidential Clean Room.</li>
+              <li><strong>Transparency:</strong> AI Transparency Initiative with NIST’s Agent Standards Initiative.</li>
+            </ul>
+          </article>
+        </div>
+        <p class="source-line">These are comparative differentiators from the report—not claims that either provider lacks every counterpart capability.</p>
+      </section>
+
+      <section class="slide" aria-labelledby="trends-title">
+        <p class="eyebrow">06 · 2025 → 2026</p>
+        <h2 id="trends-title">The story matured—and became operational.</h2>
+        <div class="card">
+          <div class="trend-row"><div class="trend-label">Agent narrative</div><div class="trend-before">Moving from demos to production</div><div class="trend-after">Production at scale; control and cost become central</div></div>
+          <div class="trend-row"><div class="trend-label">Governance</div><div class="trend-before">Registries, evaluations, and policy foundations</div><div class="trend-after">FinOps, risk scoring, local/shadow agents, deterministic rules</div></div>
+          <div class="trend-row"><div class="trend-label">Models</div><div class="trend-before">AWS Nova; Microsoft emphasized partner models</div><div class="trend-after">Ergo and a first-party MAI family; no Nova update found</div></div>
+          <div class="trend-row"><div class="trend-label">MCP</div><div class="trend-before">New MCP integrations and Windows support</div><div class="trend-after">Default interface, now with governance and firewall controls</div></div>
+          <div class="trend-row"><div class="trend-label">Security</div><div class="trend-before">Emerging agents and baseline protections</div><div class="trend-after">Full agentic security platforms and code-security agents</div></div>
+          <div class="trend-row"><div class="trend-label">Infrastructure</div><div class="trend-before">Custom silicon and agent-hosting foundations</div><div class="trend-after">More capable silicon, customer AKS hosting, on-prem AI</div></div>
+        </div>
+        <p class="source-line">The 2025 baseline is comparative, not exhaustive; some 2026 evolutions were confirmed in current official sources rather than inferred from the baseline.</p>
+      </section>
+
+      <section class="slide" aria-labelledby="new-title">
+        <p class="eyebrow">07 · New in 2026</p>
+        <h2 id="new-title">The launches that reset the conversation.</h2>
+        <p class="sublede">A selection of announcements identified as new in the report.</p>
+        <div class="new-grid">
+          <article class="card provider-card aws">
+            <div class="provider-label">AWS</div>
+            <div class="tag-list">
+              <span class="tag aws">Amazon Ergo</span><span class="tag aws">AWS Greenlight</span>
+              <span class="tag aws">Bedrock Gateway</span><span class="tag aws">Trainium3SR</span>
+              <span class="tag aws">EC2 Vera Rubin</span><span class="tag aws">AWS Context</span>
+              <span class="tag aws">AWS Continuum</span><span class="tag aws">AgentCore payments</span>
+              <span class="tag aws">Kiro Crew</span><span class="tag aws">Project C2</span>
+              <span class="tag aws">Athena + DuckDB</span><span class="tag aws">AWS Assurance</span>
+            </div>
+          </article>
+          <article class="card provider-card ms">
+            <div class="provider-label">Microsoft</div>
+            <div class="tag-list">
+              <span class="tag ms">Microsoft IQ</span><span class="tag ms">Copilot Managed Runtime</span>
+              <span class="tag ms">Copilot SDK 2.0</span><span class="tag ms">MAI model family</span>
+              <span class="tag ms">Microsoft Perception</span><span class="tag ms">Codename MDASH</span>
+              <span class="tag ms">Azure Catalyst</span><span class="tag ms">Fabric HorizonDB</span>
+              <span class="tag ms">Agent Grid</span><span class="tag ms">Copilot Code</span>
+              <span class="tag ms">MCP Firewall</span><span class="tag ms">AI Transparency Initiative</span>
+            </div>
+          </article>
+        </div>
+        <div class="caveat"><strong>Read statuses carefully.</strong> The announcements span GA, preview, limited preview, and future targets. “New” does not mean generally available.</div>
+      </section>
+
+      <section class="slide" aria-labelledby="takeaway-title">
+        <p class="eyebrow">08 · Overall takeaway</p>
+        <h2 id="takeaway-title">Convergence on agents.<br>Differentiation in the stack.</h2>
+        <div class="takeaway">
+          <p>The 2025 thesis held: agents became the primary AI workload. In 2026, the race shifted to the <em>trust, identity, cost controls, and security</em> required to run them in production.</p>
+        </div>
+        <div class="closing-points">
+          <div><strong>AWS</strong>Verifiable trust, infrastructure economics, open weights, and purpose-built silicon.</div>
+          <div><strong>Microsoft</strong>Workplace distribution, enterprise context, and a unified control plane.</div>
+          <div><strong>Watch in 2027</strong>Agent FinOps, identity, autonomous security, and enterprise context graphs.</div>
+        </div>
+        <p class="source-line">Research caveat: some claims and statuses remain unverified in the source report—especially AWS quotes, several regional/availability details, and Maia 300 specifications. Consult the <a href="2026-12-21-aws-reinvent-vs-ms-ignite-2026-research.md">full report and its Unverified Items section</a> before citing specifics.</p>
+      </section>
+    </main>
+
+    <nav class="controls" aria-label="Presentation controls">
+      <div class="control-inner">
+        <div class="control-group">
+          <button class="nav-button" id="previous" type="button" aria-label="Previous slide" title="Previous slide">←</button>
+          <span class="counter" id="counter" aria-live="polite">01 / 09</span>
+          <button class="nav-button" id="next" type="button" aria-label="Next slide" title="Next slide">→</button>
+        </div>
+        <div class="dots" id="dots" aria-label="Choose slide"></div>
+        <span class="keyhint">← → navigate · Home / End</span>
+      </div>
+    </nav>
+  </div>
+
+  <noscript><p class="noscript">JavaScript is required for slide navigation. All presentation content remains available below.</p></noscript>
+  <script>
+    document.documentElement.classList.add("js");
+
+    (() => {
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const previous = document.getElementById("previous");
+      const next = document.getElementById("next");
+      const counter = document.getElementById("counter");
+      const dots = document.getElementById("dots");
+      const progress = document.getElementById("progress");
+      let activeIndex = 0;
+
+      slides.forEach((slide, index) => {
+        const button = document.createElement("button");
+        button.className = "dot-button";
+        button.type = "button";
+        button.setAttribute("aria-label", `Go to slide ${index + 1}: ${slide.querySelector("h1, h2").textContent.replace(/\s+/g, " ").trim()}`);
+        button.addEventListener("click", () => showSlide(index));
+        dots.append(button);
+      });
+
+      const dotButtons = Array.from(dots.querySelectorAll("button"));
+
+      function showSlide(index) {
+        activeIndex = Math.max(0, Math.min(index, slides.length - 1));
+        slides.forEach((slide, slideIndex) => {
+          const isActive = slideIndex === activeIndex;
+          slide.classList.toggle("is-active", isActive);
+          slide.setAttribute("aria-hidden", String(!isActive));
+        });
+        dotButtons.forEach((button, dotIndex) => {
+          if (dotIndex === activeIndex) button.setAttribute("aria-current", "true");
+          else button.removeAttribute("aria-current");
+        });
+        previous.disabled = activeIndex === 0;
+        next.disabled = activeIndex === slides.length - 1;
+        counter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+        progress.style.width = `${((activeIndex + 1) / slides.length) * 100}%`;
+        document.title = `${slides[activeIndex].querySelector("h1, h2").textContent.replace(/\s+/g, " ").trim()} — AWS × Microsoft 2026`;
+      }
+
+      previous.addEventListener("click", () => showSlide(activeIndex - 1));
+      next.addEventListener("click", () => showSlide(activeIndex + 1));
+      document.addEventListener("keydown", event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === "ArrowRight" || event.key === "PageDown") showSlide(activeIndex + 1);
+        else if (event.key === "ArrowLeft" || event.key === "PageUp") showSlide(activeIndex - 1);
+        else if (event.key === "Home") showSlide(0);
+        else if (event.key === "End") showSlide(slides.length - 1);
+      });
+
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
